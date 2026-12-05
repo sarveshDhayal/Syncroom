@@ -1,0 +1,28 @@
+{
+  "name": "syncroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Syncroom: Real-time collaboration platform for engineering teams",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@syncroom/api & npm run dev --workspace=@syncroom/web",
+    "dev:api": "npm run dev --workspace=@syncroom/api",
+    "dev:web": "npm run dev --workspace=@syncroom/web",
+    "build": "npm run build --workspace=@syncroom/shared && npm run build --workspace=@syncroom/api && npm run build --workspace=@syncroom/web",
+    "typecheck": "npm run typecheck --workspace=@syncroom/shared && npm run typecheck --workspace=@syncroom/api && npm run typecheck --workspace=@syncroom/web",
+    "lint": "npm run lint --workspace=@syncroom/shared && npm run lint --workspace=@syncroom/api && npm run lint --workspace=@syncroom/web",
+    "test": "npm run test --workspace=@syncroom/api",
+    "test:unit": "npm run test:unit --workspace=@syncroom/api",
+    "test:integration": "npm run test:integration --workspace=@syncroom/api",
+    "test:e2e": "npm run test:e2e --workspace=@syncroom/web",
+    "prisma:generate": "npm run prisma:generate --workspace=@syncroom/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@syncroom/api",
+    "seed": "npm run seed --workspace=@syncroom/api"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

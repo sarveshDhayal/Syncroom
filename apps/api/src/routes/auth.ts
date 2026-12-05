@@ -21,7 +21,7 @@ function setRefreshCookie(res: import('express').Response, rawToken: string): vo
   res.cookie(REFRESH_COOKIE_NAME, rawToken, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: env.COOKIE_SAME_SITE,
     path: '/api/auth',
     maxAge: env.JWT_REFRESH_TTL_SECONDS * 1000,
   });
@@ -31,7 +31,7 @@ function clearRefreshCookie(res: import('express').Response): void {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: env.COOKIE_SAME_SITE,
     path: '/api/auth',
   });
 }

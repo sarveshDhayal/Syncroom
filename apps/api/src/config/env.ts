@@ -19,6 +19,7 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((val) => val === 'true'),
+  COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
   UPLOAD_DIR: z.string().default('./uploads'),
   MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),

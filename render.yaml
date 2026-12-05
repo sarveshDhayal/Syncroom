@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: syncroom-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build --workspace=@syncroom/shared && npx prisma generate --schema=apps/api/prisma/schema.prisma && npm run build --workspace=@syncroom/api
+    startCommand: npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma && node apps/api/dist/server.js
+    healthCheckPath: /readyz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: INSTANCE_ID
+        value: render-api-1
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: UPLOAD_DIR
+        value: /tmp/syncroom-uploads
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        sync: false

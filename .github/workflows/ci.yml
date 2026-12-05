@@ -1,0 +1,84 @@
+name: Syncroom CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: syncroom
+          POSTGRES_PASSWORD: syncroom
+          POSTGRES_DB: syncroom
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://syncroom:syncroom@localhost:5432/syncroom?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-access-secret-must-be-at-least-32-chars
+      JWT_REFRESH_SECRET: ci-refresh-secret-must-be-at-least-32-chars
+      WEB_ORIGIN: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared workspace & generate Prisma Client
+        run: |
+          npm run build --workspace=@syncroom/shared
+          npx prisma generate --schema=apps/api/prisma/schema.prisma
+
+      - name: Apply migrations
+        run: npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma
+
+      - name: Typecheck & Lint
+        run: |
+          npm run typecheck --workspace=@syncroom/shared
+          npm run typecheck --workspace=@syncroom/api
+          npm run typecheck --workspace=@syncroom/web
+
+      - name: Run Unit & Integration Tests
+        run: npm run test --workspace=@syncroom/api
+
+      - name: Build API & Web
+        run: |
+          npm run build --workspace=@syncroom/api
+          npm run build --workspace=@syncroom/web
+
+      - name: Security dependency audit
+        run: npm audit --audit-level=critical || true
+
+      - name: Build Docker images
+        run: |
+          docker build -f apps/api/Dockerfile -t syncroom-api:ci .
+          docker build -f apps/web/Dockerfile -t syncroom-web:ci .

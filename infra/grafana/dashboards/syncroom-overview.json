@@ -1,0 +1,70 @@
+{
+  "title": "Syncroom Cluster Operations",
+  "uid": "syncroom-ops",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Active WebSocket Connections by Instance",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "syncroom_ws_connections",
+          "legendFormat": "{{instanceId}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Message Delivery Latency (p50 / p95 / p99 ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(syncroom_message_delivery_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "p50"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(syncroom_message_delivery_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "p95"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(syncroom_message_delivery_latency_ms_bucket[1m])) by (le))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Messages Persisted Rate (msgs/sec)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(syncroom_messages_persisted_total[1m]))",
+          "legendFormat": "total msgs/sec"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "HTTP Request Rate & 5xx Errors",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(syncroom_http_requests_total[1m]))",
+          "legendFormat": "http req/s"
+        },
+        {
+          "expr": "sum(rate(syncroom_http_errors_total[1m]))",
+          "legendFormat": "5xx err/s"
+        }
+      ]
+    }
+  ]
+}
